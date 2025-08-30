@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dosis:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <title>I Love You</title>
+  <style>
+    /* CSS untuk overlay pembuka */
+    #opening-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, #ff4e50, #f9d423, #ec008c, #00b4db);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 1000;
+      color: white;
+      font-family: 'Dosis', sans-serif;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity 1.5s ease;
+    }
+    
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .opening-content {
+      padding: 20px;
+      max-width: 600px;
+      animation: fadeIn 2s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .opening-content h1 {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+      animation: pulseText 3s infinite;
+    }
+    
+    @keyframes pulseText {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    .opening-content p {
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+    
+    .click-prompt {
+      font-size: 1.2rem;
+      padding: 15px 30px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 30px;
+      display: inline-block;
+      animation: pulse 2s infinite;
+      backdrop-filter: blur(5px);
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    /* CSS utama */
+    #ui {
+      display: none; /* Awalnya disembunyikan sampai overlay diklik */
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+    
+    #ui .love {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      margin: -225px 0 0 -225px;
+      transform-style: preserve-3d;
+    }
+    
+    #ui .love:last-child .love_word {
+      color: #fff;
+      font-size: 2rem;
+      text-shadow: 0 0 10px #ea80b0;
+      transform: translateY(-100%) rotateZ(-30deg) translateZ(40px);
+    }
+    
+    #ui .love_word {
+      color: #ea80b0;
+      font-size: 1.4rem;
+      transform: translateY(-100%) rotateZ(-30deg) translateZ(20px);
+      font-family: "Dosis", sans-serif;
+      text-shadow: 0 0 10px #fff;
+      letter-spacing: 2px;
+      transform-style: preserve-3d;
+      transition: all 0.5s;
+      cursor: pointer;
+    }
+    
+    #ui .love_word:hover {
+      color: #ff4e50;
+      text-shadow: 0 0 20px #fff, 0 0 30px #ff4e50;
+      transform: translateY(-100%) rotateZ(-30deg) translateZ(30px) scale(1.2);
+    }
+    
+    #ui .love_horizontal {
+      animation: horizontal 10000ms infinite alternate ease-in-out;
+      transform-style: preserve-3d;
+    }
+    
+    #ui .love_vertical {
+      animation: vertical 20000ms infinite linear;
+      transform-style: preserve-3d;
+    }
+    
+    /* Tombol love di bagian bawah */
+    .love-button-container {
+      position: fixed;
+      bottom: 30px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      z-index: 999;
+    }
+    
+    .love-button {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(45deg, #ff4e50, #ec008c);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(234, 128, 176, 0.8);
+      transition: all 0.3s ease;
+      transform: translateZ(50px);
+      animation: heartbeat 1.5s infinite;
+    }
+    
+    .love-button:hover {
+      transform: scale(1.1) translateZ(50px);
+      box-shadow: 0 0 35px rgba(234, 128, 176, 1);
+    }
+    
+    .love-button i {
+      color: white;
+      font-size: 40px;
+    }
+    
+    @keyframes heartbeat {
+      0% { transform: scale(1) translateZ(50px); }
+      5% { transform: scale(1.1) translateZ(50px); }
+      10% { transform: scale(1) translateZ(50px); }
+      15% { transform: scale(1.1) translateZ(50px); }
+      20% { transform: scale(1) translateZ(50px); }
+      100% { transform: scale(1) translateZ(50px); }
+    }
+    
+    /* Background dengan partikel */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: float 15s infinite linear;
+    }
+    
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100px) rotate(720deg);
+        opacity: 0;
+      }
+    }
+    
+    /* Audio control */
+    .audio-control {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 1000;
+      color: white;
+      font-size: 20px;
+      backdrop-filter: blur(5px);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    /* Semua nth-child selector untuk animasi delay */
+    #ui .love:nth-child(1) .love_horizontal { animation-delay: -300ms; }
+    #ui .love:nth-child(1) .love_vertical { animation-delay: -300ms; }
+    #ui .love:nth-child(2) .love_horizontal { animation-delay: -600ms; }
+    #ui .love:nth-child(2) .love_vertical { animation-delay: -600ms; }
+    #ui .love:nth-child(3) .love_horizontal { animation-delay: -900ms; }
+    #ui .love:nth-child(3) .love_vertical { animation-delay: -900ms; }
+    #ui .love:nth-child(4) .love_horizontal { animation-delay: -1200ms; }
+    #ui .love:nth-child(4) .love_vertical { animation-delay: -1200ms; }
+    #ui .love:nth-child(5) .love_horizontal { animation-delay: -1500ms; }
+    #ui .love:nth-child(5) .love_vertical { animation-delay: -1500ms; }
+    #ui .love:nth-child(6) .love_horizontal { animation-delay: -1800ms; }
+    #ui .love:nth-child(6) .love_vertical { animation-delay: -1800ms; }
+    #ui .love:nth-child(7) .love_horizontal { animation-delay: -2100ms; }
+    #ui .love:nth-child(7) .love_vertical { animation-delay: -2100ms; }
+    #ui .love:nth-child(8) .love_horizontal { animation-delay: -2400ms; }
+    #ui .love:nth-child(8) .love_vertical { animation-delay: -2400ms; }
+    #ui .love:nth-child(9) .love_horizontal { animation-delay: -2700ms; }
+    #ui .love:nth-child(9) .love_vertical { animation-delay: -2700ms; }
+    #ui .love:nth-child(10) .love_horizontal { animation-delay: -3000ms; }
+    #ui .love:nth-child(10) .love_vertical { animation-delay: -3000ms; }
+    #ui .love:nth-child(11) .love_horizontal { animation-delay: -3300ms; }
+    #ui .love:nth-child(11) .love_vertical { animation-delay: -3300ms; }
+    #ui .love:nth-child(12) .love_horizontal { animation-delay: -3600ms; }
+    #ui .love:nth-child(12) .love_vertical { animation-delay: -3600ms; }
+    #ui .love:nth-child(13) .love_horizontal { animation-delay: -3900ms; }
+    #ui .love:nth-child(13) .love_vertical { animation-delay: -3900ms; }
+    #ui .love:nth-child(14) .love_horizontal { animation-delay: -4200ms; }
+    #ui .love:nth-child(14) .love_vertical { animation-delay: -4200ms; }
+    #ui .love:nth-child(15) .love_horizontal { animation-delay: -4500ms; }
+    #ui .love:nth-child(15) .love_vertical { animation-delay: -4500ms; }
+    #ui .love:nth-child(16) .love_horizontal { animation-delay: -4800ms; }
+    #ui .love:nth-child(16) .love_vertical { animation-delay: -4800ms; }
+    #ui .love:nth-child(17) .love_horizontal { animation-delay: -5100ms; }
+    #ui .love:nth-child(17) .love_vertical { animation-delay: -5100ms; }
+    #ui .love:nth-child(18) .love_horizontal { animation-delay: -5400ms; }
+    #ui .love:nth-child(18) .love_vertical { animation-delay: -5400ms; }
+    #ui .love:nth-child(19) .love_horizontal { animation-delay: -5700ms; }
+    #ui .love:nth-child(19) .love_vertical { animation-delay: -5700ms; }
+    #ui .love:nth-child(20) .love_horizontal { animation-delay: -6000ms; }
+    #ui .love:nth-child(20) .love_vertical { animation-delay: -6000ms; }
+    #ui .love:nth-child(21) .love_horizontal { animation-delay: -6300ms; }
+    #ui .love:nth-child(21) .love_vertical { animation-delay: -6300ms; }
+    #ui .love:nth-child(22) .love_horizontal { animation-delay: -6600ms; }
+    #ui .love:nth-child(22) .love_vertical { animation-delay: -6600ms; }
+    #ui .love:nth-child(23) .love_horizontal { animation-delay: -6900ms; }
+    #ui .love:nth-child(23) .love_vertical { animation-delay: -6900ms; }
+    #ui .love:nth-child(24) .love_horizontal { animation-delay: -7200ms; }
+    #ui .love:nth-child(24) .love_vertical { animation-delay: -7200ms; }
+    #ui .love:nth-child(25) .love_horizontal { animation-delay: -7500ms; }
+    #ui .love:nth-child(25) .love_vertical { animation-delay: -7500ms; }
+    #ui .love:nth-child(26) .love_horizontal { animation-delay: -7800ms; }
+    #ui .love:nth-child(26) .love_vertical { animation-delay: -7800ms; }
+    #ui .love:nth-child(27) .love_horizontal { animation-delay: -8100ms; }
+    #ui .love:nth-child(27) .love_vertical { animation-delay: -8100ms; }
+    #ui .love:nth-child(28) .love_horizontal { animation-delay: -8400ms; }
+    #ui .love:nth-child(28) .love_vertical { animation-delay: -8400ms; }
+    #ui .love:nth-child(29) .love_horizontal { animation-delay: -8700ms; }
+    #ui .love:nth-child(29) .love_vertical { animation-delay: -8700ms; }
+    #ui .love:nth-child(30) .love_horizontal { animation-delay: -9000ms; }
+    #ui .love:nth-child(30) .love_vertical { animation-delay: -9000ms; }
+    #ui .love:nth-child(31) .love_horizontal { animation-delay: -9300ms; }
+    #ui .love:nth-child(31) .love_vertical { animation-delay: -9300ms; }
+    #ui .love:nth-child(32) .love_horizontal { animation-delay: -9600ms; }
+    #ui .love:nth-child(32) .love_vertical { animation-delay: -9600ms; }
+    #ui .love:nth-child(33) .love_horizontal { animation-delay: -9900ms; }
+    #ui .love:nth-child(33) .love_vertical { animation-delay: -9900ms; }
+    #ui .love:nth-child(34) .love_horizontal { animation-delay: -10200ms; }
+    #ui .love:nth-child(34) .love_vertical { animation-delay: -10200ms; }
+    #ui .love:nth-child(35) .love_horizontal { animation-delay: -10500ms; }
+    #ui .love:nth-child(35) .love_vertical { animation-delay: -10500ms; }
+    #ui .love:nth-child(36) .love_horizontal { animation-delay: -10800ms; }
+    #ui .love:nth-child(36) .love_vertical { animation-delay: -10800ms; }
+    #ui .love:nth-child(37) .love_horizontal { animation-delay: -11100ms; }
+    #ui .love:nth-child(37) .love_vertical { animation-delay: -11100ms; }
+    #ui .love:nth-child(38) .love_horizontal { animation-delay: -11400ms; }
+    #ui .love:nth-child(38) .love_vertical { animation-delay: -11400ms; }
+    #ui .love:nth-child(39) .love_horizontal { animation-delay: -11700ms; }
+    #ui .love:nth-child(39) .love_vertical { animation-delay: -11700ms; }
+    #ui .love:nth-child(40) .love_horizontal { animation-delay: -12000ms; }
+    #ui .love:nth-child(40) .love_vertical { animation-delay: -12000ms; }
+    #ui .love:nth-child(41) .love_horizontal { animation-delay: -12300ms; }
+    #ui .love:nth-child(41) .love_vertical { animation-delay: -12300ms; }
+    #ui .love:nth-child(42) .love_horizontal { animation-delay: -12600ms; }
+    #ui .love:nth-child(42) .love_vertical { animation-delay: -12600ms; }
+    #ui .love:nth-child(43) .love_horizontal { animation-delay: -12900ms; }
+    #ui .love:nth-child(43) .love_vertical { animation-delay: -12900ms; }
+    #ui .love:nth-child(44) .love_horizontal { animation-delay: -13200ms; }
+    #ui .love:nth-child(44) .love_vertical { animation-delay: -13200ms; }
+    #ui .love:nth-child(45) .love_horizontal { animation-delay: -13500ms; }
+    #ui .love:nth-child(45) .love_vertical { animation-delay: -13500ms; }
+    #ui .love:nth-child(46) .love_horizontal { animation-delay: -13800ms; }
+    #ui .love:nth-child(46) .love_vertical { animation-delay: -13800ms; }
+    #ui .love:nth-child(47) .love_horizontal { animation-delay: -14100ms; }
+    #ui .love:nth-child(47) .love_vertical { animation-delay: -14100ms; }
+    #ui .love:nth-child(48) .love_horizontal { animation-delay: -14400ms; }
+    #ui .love:nth-child(48) .love_vertical { animation-delay: -14400ms; }
+    #ui .love:nth-child(49) .love_horizontal { animation-delay: -14700ms; }
+    #ui .love:nth-child(49) .love_vertical { animation-delay: -14700ms; }
+    #ui .love:nth-child(50) .love_horizontal { animation-delay: -15000ms; }
+    #ui .love:nth-child(50) .love_vertical { animation-delay: -15000ms; }
+    #ui .love:nth-child(51) .love_horizontal { animation-delay: -15300ms; }
+    #ui .love:nth-child(51) .love_vertical { animation-delay: -15300ms; }
+    #ui .love:nth-child(52) .love_horizontal { animation-delay: -15600ms; }
+    #ui .love:nth-child(52) .love_vertical { animation-delay: -15600ms; }
+    #ui .love:nth-child(53) .love_horizontal { animation-delay: -15900ms; }
+    #ui .love:nth-child(53) .love_vertical { animation-delay: -15900ms; }
+    #ui .love:nth-child(54) .love_horizontal { animation-delay: -16200ms; }
+    #ui .love:nth-child(54) .love_vertical { animation-delay: -16200ms; }
+    #ui .love:nth-child(55) .love_horizontal { animation-delay: -16500ms; }
+    #ui .love:nth-child(55) .love_vertical { animation-delay: -16500ms; }
+    #ui .love:nth-child(56) .love_horizontal { animation-delay: -16800ms; }
+    #ui .love:nth-child(56) .love_vertical { animation-delay: -16800ms; }
+    #ui .love:nth-child(57) .love_horizontal { animation-delay: -17100ms; }
+    #ui .love:nth-child(57) .love_vertical { animation-delay: -17100ms; }
+    #ui .love:nth-child(58) .love_horizontal { animation-delay: -17400ms; }
+    #ui .love:nth-child(58) .love_vertical { animation-delay: -17400ms; }
+    #ui .love:nth-child(59) .love_horizontal { animation-delay: -17700ms; }
+    #ui .love:nth-child(59) .love_vertical { animation-delay: -17700ms; }
+    #ui .love:nth-child(60) .love_horizontal { animation-delay: -18000ms; }
+    #ui .love:nth-child(60) .love_vertical { animation-delay: -18000ms; }
+    #ui .love:nth-child(61) .love_horizontal { animation-delay: -18300ms; }
+    #ui .love:nth-child(61) .love_vertical { animation-delay: -18300ms; }
+    #ui .love:nth-child(62) .love_horizontal { animation-delay: -18600ms; }
+    #ui .love:nth-child(62) .love_vertical { animation-delay: -18600ms; }
+    #ui .love:nth-child(63) .love_horizontal { animation-delay: -18900ms; }
+    #ui .love:nth-child(63) .love_vertical { animation-delay: -18900ms; }
+    #ui .love:nth-child(64) .love_horizontal { animation-delay: -19200ms; }
+    #ui .love:nth-child(64) .love_vertical { animation-delay: -19200ms; }
+    #ui .love:nth-child(65) .love_horizontal { animation-delay: -19500ms; }
+    #ui .love:nth-child(65) .love_vertical { animation-delay: -19500ms; }
+    #ui .love:nth-child(66) .love_horizontal { animation-delay: -19800ms; }
+    #ui .love:nth-child(66) .love_vertical { animation-delay: -19800ms; }
+    #ui .love:nth-child(67) .love_horizontal { animation-delay: -20100ms; }
+    #ui .love:nth-child(67) .love_vertical { animation-delay: -20100ms; }
+    #ui .love:nth-child(68) .love_horizontal { animation-delay: -20400ms; }
+    #ui .love:nth-child(68) .love_vertical { animation-delay: -20400ms; }
+    #ui .love:nth-child(69) .love_horizontal { animation-delay: -20700ms; }
+    #ui .love:nth-child(69) .love_vertical { animation-delay: -20700ms; }
+    #ui .love:nth-child(70) .love_horizontal { animation-delay: -21000ms; }
+    #ui .love:nth-child(70) .love_vertical { animation-delay: -21000ms; }
+    #ui .love:nth-child(71) .love_horizontal { animation-delay: -21300ms; }
+    #ui .love:nth-child(71) .love_vertical { animation-delay: -21300ms; }
+    #ui .love:nth-child(72) .love_horizontal { animation-delay: -21600ms; }
+    #ui .love:nth-child(72) .love_vertical { animation-delay: -21600ms; }
+    #ui .love:nth-child(73) .love_horizontal { animation-delay: -21900ms; }
+    #ui .love:nth-child(73) .love_vertical { animation-delay: -21900ms; }
+    #ui .love:nth-child(74) .love_horizontal { animation-delay: -22200ms; }
+    #ui .love:nth-child(74) .love_vertical { animation-delay: -22200ms; }
+    #ui .love:nth-child(75) .love_horizontal { animation-delay: -22500ms; }
+    #ui .love:nth-child(75) .love_vertical { animation-delay: -22500ms; }
+    #ui .love:nth-child(76) .love_horizontal { animation-delay: -22800ms; }
+    #ui .love:nth-child(76) .love_vertical { animation-delay: -22800ms; }
+    #ui .love:nth-child(77) .love_horizontal { animation-delay: -23100ms; }
+    #ui .love:nth-child(77) .love_vertical { animation-delay: -23100ms; }
+    #ui .love:nth-child(78) .love_horizontal { animation-delay: -23400ms; }
+    #ui .love:nth-child(78) .love_vertical { animation-delay: -23400ms; }
+    #ui .love:nth-child(79) .love_horizontal { animation-delay: -23700ms; }
+    #ui .love:nth-child(79) .love_vertical { animation-delay: -23700ms; }
+    #ui .love:nth-child(80) .love_horizontal { animation-delay: -24000ms; }
+    #ui .love:nth-child(80) .love_vertical { animation-delay: -24000ms; }
+    #ui .love:nth-child(81) .love_horizontal { animation-delay: -24300ms; }
+    #ui .love:nth-child(81) .love_vertical { animation-delay: -24300ms; }
+    #ui .love:nth-child(82) .love_horizontal { animation-delay: -24600ms; }
+    #ui .love:nth-child(82) .love_vertical { animation-delay: -24600ms; }
+    #ui .love:nth-child(83) .love_horizontal { animation-delay: -24900ms; }
+    #ui .love:nth-child(83) .love_vertical { animation-delay: -24900ms; }
+    #ui .love:nth-child(84) .love_horizontal { animation-delay: -25200ms; }
+    #ui .love:nth-child(84) .love_vertical { animation-delay: -25200ms; }
+    #ui .love:nth-child(85) .love_horizontal { animation-delay: -25500ms; }
+    #ui .love:nth-child(85) .love_vertical { animation-delay: -25500ms; }
+    #ui .love:nth-child(86) .love_horizontal { animation-delay: -25800ms; }
+    #ui .love:nth-child(86) .love_vertical { animation-delay: -25800ms; }
+    #ui .love:nth-child(87) .love_horizontal { animation-delay: -26100ms; }
+    #ui .love:nth-child(87) .love_vertical { animation-delay: -26100ms; }
+    #ui .love:nth-child(88) .love_horizontal { animation-delay: -26400ms; }
+    #ui .love:nth-child(88) .love_vertical { animation-delay: -26400ms; }
+    #ui .love:nth-child(89) .love_horizontal { animation-delay: -26700ms; }
+    #ui .love:nth-child(89) .love_vertical { animation-delay: -26700ms; }
+    #ui .love:nth-child(90) .love_horizontal { animation-delay: -27000ms; }
+    #ui .love:nth-child(90) .love_vertical { animation-delay: -27000ms; }
+    #ui .love:nth-child(91) .love_horizontal { animation-delay: -27300ms; }
+    #ui .love:nth-child(91) .love_vertical { animation-delay: -27300ms; }
+    #ui .love:nth-child(92) .love_horizontal { animation-delay: -27600ms; }
+    #ui .love:nth-child(92) .love_vertical { animation-delay: -27600ms; }
+    #ui .love:nth-child(93) .love_horizontal { animation-delay: -27900ms; }
+    #ui .love:nth-child(93) .love_vertical { animation-delay: -27900ms; }
+    #ui .love:nth-child(94) .love_horizontal { animation-delay: -28200ms; }
+    #ui .love:nth-child(94) .love_vertical { animation-delay: -28200ms; }
+    #ui .love:nth-child(95) .love_horizontal { animation-delay: -28500ms; }
+    #ui .love:nth-child(95) .love_vertical { animation-delay: -28500ms; }
+    #ui .love:nth-child(96) .love_horizontal { animation-delay: -28800ms; }
+    #ui .love:nth-child(96) .love_vertical { animation-delay: -28800ms; }
+    #ui .love:nth-child(97) .love_horizontal { animation-delay: -29100ms; }
+    #ui .love:nth-child(97) .love_vertical { animation-delay: -29100ms; }
+    #ui .love:nth-child(98) .love_horizontal { animation-delay: -29400ms; }
+    #ui .love:nth-child(98) .love_vertical { animation-delay: -29400ms; }
+    #ui .love:nth-child(99) .love_horizontal { animation-delay: -29700ms; }
+    #ui .love:nth-child(99) .love_vertical { animation-delay: -29700ms; }
+    #ui .love:nth-child(100) .love_horizontal { animation-delay: -30000ms; }
+    #ui .love:nth-child(100) .love_vertical { animation-delay: -30000ms; }
+    
+    @keyframes horizontal {
+      from { transform: translateX(0px); }
+      to { transform: translateX(450px); }
+    }
+    
+    @keyframes vertical {
+      0% { transform: translateY(180px); }
+      10% { transform: translateY(45px); }
+      15% { transform: translateY(4.5px); }
+      18% { transform: translateY(0px); }
+      20% { transform: translateY(4.5px); }
+      22% { transform: translateY(34.61538px); }
+      24% { transform: translateY(64.28571px); }
+      25% { transform: translateY(112.5px); }
+      26% { transform: translateY(64.28571px); }
+      28% { transform: translateY(34.61538px); }
+      30% { transform: translateY(4.5px); }
+      32% { transform: translateY(0px); }
+      35% { transform: translateY(4.5px); }
+      40% { transform: translateY(45px); }
+      50% { transform: translateY(180px); }
+      71% { transform: translateY(428.57143px); }
+      72.5% { transform: translateY(441.17647px); }
+      75% { transform: translateY(450px); }
+      77.5% { transform: translateY(441.17647px); }
+      79% { transform: translateY(428.57143px); }
+      100% { transform: translateY(180px); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Overlay pembuka -->
+  <div id="opening-overlay">
+    <div class="opening-content">
+      <h1>Untuk Kamu</h1>
+      <p>Setiap detik, setiap helaan nafas, dan setiap denyut jantungku berbisik menyebut namamu. Cinta ini tak terbatas oleh ruang dan waktu.</p>
+      <p>Klik layar untuk melihat betapa besarnya cintaku padamu ❤️</p>
+      <div class="click-prompt">Klik Dimana Saja</div>
+    </div>
+  </div>
+
+  <!-- Konten utama dengan 100 elemen I Love You -->
+  <div id="ui">
+    <!-- 100 elemen love -->
+    <div class="love">
+      <div class="love_horizontal">
+        <div class="love_vertical">
+          <div class="love_word">I Love You</div>
+        </div>
+      </div>
+    </div>
+    <div class="love">
+      <div class="love_horizontal">
+        <div class="love_vertical">
+          <div class="love_word">I Love You</div>
+        </div>
+      </div>
+    </div>
+    <!-- Saya akan menambahkan 98 elemen lainnya di sini -->
+    <!-- Untuk menghemat ruang, saya akan menambahkan 98 elemen dengan innerHTML di JavaScript -->
+  </div>
+
+  <!-- Tombol love di bagian bawah -->
+  <div class="love-button-container">
+    <div class="love-button" id="loveBtn">
+      <i class="fas fa-heart"></i>
+    </div>
+  </div>
+
+  <!-- Tombol kontrol audio -->
+  <div class="audio-control" id="audioControl">
+    <i class="fas fa-volume-mute"></i>
+  </div>
+
+  <!-- Elemen untuk partikel background -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Elemen audio -->
+  <audio id="backgroundMusic" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2021/10/25/audio_172d7dec90.mp3?filename=soft-sweet-romantic-background-music-6446.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const overlay = document.getElementById('opening-overlay');
+      const mainContent = document.getElementById('ui');
+      const loveBtn = document.getElementById('loveBtn');
+      const audioControl = document.getElementById('audioControl');
+      const backgroundMusic = document.getElementById('backgroundMusic');
+      const particlesContainer = document.getElementById('particles');
+      
+      // Generate 99 elemen I Love You
+      const loveContainer = document.getElementById('ui');
+      for (let i = 0; i < 99; i++) {
+        const loveElement = document.createElement('div');
+        loveElement.className = 'love';
+        loveElement.innerHTML = `
+          <div class="love_horizontal">
+            <div class="love_vertical">
+              <div class="love_word">I Love You</div>
+            </div>
+          </div>
+        `;
+        loveContainer.appendChild(loveElement);
+      }
+      
+      // Buat partikel background
+      function createParticles() {
+        for (let i = 0; i < 50; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'particle';
+          particle.style.left = Math.random() * 100 + 'vw';
+          particle.style.animationDelay = Math.random() * 15 + 's';
+          particle.style.width = Math.random() * 3 + 2 + 'px';
+          particle.style.height = particle.style.width;
+          particlesContainer.appendChild(particle);
+        }
+      }
+      
+      createParticles();
+      
+      // Handler untuk klik pada overlay
+      overlay.addEventListener('click', function() {
+        // Animasi fade out untuk overlay
+        overlay.style.opacity = 0;
+        
+        // Tampilkan konten utama setelah overlay menghilang
+        setTimeout(function() {
+          overlay.style.display = 'none';
+          mainContent.style.display = 'block';
+          
+          setTimeout(function() {
+            mainContent.style.opacity = 1;
+          }, 100);
+          
+          // Mulai memutar musik
+          backgroundMusic.play().catch(e => {
+            console.log("Autoplay prevented: ", e);
+          });
+        }, 1500);
+      });
+      
+      // Kontrol audio
+      let isMuted = true;
+      audioControl.addEventListener('click', function() {
+        isMuted = !isMuted;
+        backgroundMusic.muted = isMuted;
+        audioControl.innerHTML = isMuted ? '<i class="fas fa-volume-mute"></i>' : '<i class="fas fa-volume-up"></i>';
+      });
+      
+      // Efek 3D dengan mouse movement
+      document.addEventListener('mousemove', function(e) {
+        const x = (window.innerWidth / 2 - e.clientX) / 25;
+        const y = (window.innerHeight / 2 - e.clientY) / 25;
+        
+        // Terapkan transformasi 3D pada elemen love
+        const loveElements = document.querySelectorAll('.love_word');
+        loveElements.forEach((element, index) => {
+          element.style.transform = `translateY(-100%) rotateZ(-30deg) translateZ(${20 + (index % 3) * 10}px) rotateY(${x}deg) rotateX(${y}deg)`;
+        });
+      });
+      
+      // Efek saat tombol love diklik
+      loveBtn.addEventListener('click', function() {
+        // Animasi tombol
+        this.style.animation = 'none';
+        setTimeout(() => {
+          this.style.animation = 'heartbeat 1.5s infinite';
+        }, 10);
+        
+        // Tambahkan efek ledakan love
+        createHearts();
+      });
+      
+      // Fungsi untuk membuat efek ledakan hati
+      function createHearts() {
+        for (let i = 0; i < 15; i++) {
+          const heart = document.createElement('div');
+          heart.innerHTML = '<i class="fas fa-heart"></i>';
+          heart.style.position = 'fixed';
+          heart.style.color = '#ff4e50';
+          heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+          heart.style.opacity = '0';
+          heart.style.zIndex = '999';
+          heart.style.left = loveBtn.offsetLeft + loveBtn.offsetWidth / 2 + 'px';
+          heart.style.top = loveBtn.offsetTop + loveBtn.offsetHeight / 2 + 'px';
+          document.body.appendChild(heart);
+          
+          // Animasi hati
+          const angle = Math.random() * Math.PI * 2;
+          const distance = 100 + Math.random() * 150;
+          const duration = 1000 + Math.random() * 1000;
+          
+          const animation = heart.animate([
+            { 
+              opacity: 1,
+              transform: 'translate(0, 0) scale(1)',
+              color: '#ff4e50'
+            },
+            { 
+              opacity: 0,
+              transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance - 50}px) scale(0.5)`,
+              color: '#ec008c'
+            }
+          ], {
+            duration: duration,
+            easing: 'cubic-bezier(0.250, 0.460, 0.450, 0.940)'
+          });
+          
+          // Hapus elemen setelah animasi selesai
+          animation.onfinish = function() {
+            heart.remove();
+          };
+        }
+      }
+      
+      // Tambahkan efek saat elemen di-klik
+      document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('love_word')) {
+          const word = e.target;
+          word.style.color = '#ff4e50';
+          word.style.textShadow = '0 0 20px #fff';
+          
+          // Putar suara saat diklik
+          const clickSound = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3');
+          clickSound.play();
+          
+          setTimeout(() => {
+            word.style.color = '';
+            word.style.textShadow = '';
+          }, 1000);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
